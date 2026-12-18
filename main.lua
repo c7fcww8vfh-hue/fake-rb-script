@@ -1,379 +1,216 @@
--- FAKE BLOX FRUITS SHOP
 
--- VIRTUAL SIMULATION ONLY
-
--- Delta-compatible Luau GUI concept
+-- FAKE ROBUX SHOP - VISUAL ONLY
+-- No real Robux, purchases, or inventory changes.
 
 local Players = game:GetService("Players")
-
-local UIS = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 
-local balance = 0
-
-local inventory = {}
-
-local fruits = {
-
-    {Name = "Dragon", Price = 2500},
-
-    {Name = "Kitsune", Price = 4000},
-
-    {Name = "Leopard", Price = 2000},
-
-    {Name = "Dough", Price = 1800},
-
-    {Name = "T-Rex", Price = 1700},
-
-    {Name = "Mammoth", Price = 1500}
-
-}
+-- Clean old GUI
+pcall(function()
+    local old = CoreGui:FindFirstChild("FakeRobuxShop")
+    if old then old:Destroy() end
+end)
 
 local gui = Instance.new("ScreenGui")
-
-gui.Name = "FakeRobuxSimulator"
-
+gui.Name = "FakeRobuxShop"
 gui.ResetOnSpawn = false
+gui.DisplayOrder = 999999
+gui.IgnoreGuiInset = true
 
-gui.Parent = game:GetService("CoreGui")
+local parent = CoreGui
+pcall(function()
+    if gethui then parent = gethui() end
+end)
+gui.Parent = parent
 
-local main = Instance.new("Frame")
+local balance = 1000000
+local price = 5000
 
-main.Size = UDim2.fromOffset(320, 430)
-
-main.Position = UDim2.new(0.5, -160, 0.5, -215)
-
-main.BackgroundColor3 = Color3.fromRGB(20, 25, 38)
-
-main.BorderSizePixel = 0
-
-main.Parent = gui
-
-Instance.new("UICorner", main).CornerRadius =
-
-    UDim.new(0, 14)
-
-local function make(class, props, parent)
-
+local function make(class, props, parentObj)
     local obj = Instance.new(class)
-
     for k, v in pairs(props) do
-
         obj[k] = v
-
     end
-
-    obj.Parent = parent
-
+    obj.Parent = parentObj
     return obj
-
 end
 
-local header = make("TextLabel", {
+local function corner(obj, radius)
+    make("UICorner", {CornerRadius = UDim.new(0, radius)}, obj)
+end
 
-    Size = UDim2.new(1, 0, 0, 45),
+-- Main window
+local main = make("Frame", {
+    Name = "ShopWindow",
+    Size = UDim2.fromOffset(340, 255),
+    Position = UDim2.new(0.5, -170, 0.5, -127),
+    BackgroundColor3 = Color3.fromRGB(28, 30, 42),
+    BorderSizePixel = 0
+}, gui)
+corner(main, 14)
 
-    BackgroundColor3 = Color3.fromRGB(35, 45, 65),
+make("UISizeConstraint", {
+    MinSize = Vector2.new(280, 230),
+    MaxSize = Vector2.new(390, 300)
+}, main)
 
-    Text = "FAKE ROBUX SHOP",
-
-    TextColor3 = Color3.fromRGB(255, 210, 70),
-
-    TextSize = 19,
-
-    Font = Enum.Font.GothamBold
-
+-- Header
+make("TextLabel", {
+    Size = UDim2.new(1, -55, 0, 42),
+    Position = UDim2.fromOffset(15, 5),
+    BackgroundTransparency = 1,
+    Text = "Mua vật phẩm",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 22,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left
 }, main)
 
 local close = make("TextButton", {
-
     Size = UDim2.fromOffset(35, 35),
-
-    Position = UDim2.new(1, -40, 0, 5),
-
-    BackgroundColor3 = Color3.fromRGB(180, 55, 55),
-
-    Text = "X",
-
+    Position = UDim2.new(1, -42, 0, 7),
+    BackgroundColor3 = Color3.fromRGB(60, 62, 76),
+    Text = "×",
     TextColor3 = Color3.new(1, 1, 1),
-
-    TextSize = 16
-
+    TextSize = 27,
+    Font = Enum.Font.GothamBold
 }, main)
+corner(close, 9)
+
+-- Balance editor
+make("TextLabel", {
+    Position = UDim2.fromOffset(16, 55),
+    Size = UDim2.fromOffset(105, 25),
+    BackgroundTransparency = 1,
+    Text = "Số dư Robux:",
+    TextColor3 = Color3.fromRGB(190, 195, 210),
+    TextSize = 13,
+    Font = Enum.Font.Gotham
+}, main)
+
+local balanceBox = make("TextBox", {
+    Position = UDim2.fromOffset(125, 52),
+    Size = UDim2.new(1, -145, 0, 30),
+    BackgroundColor3 = Color3.fromRGB(45, 48, 64),
+    Text = tostring(balance),
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 15,
+    Font = Enum.Font.GothamBold,
+    ClearTextOnFocus = false
+}, main)
+corner(balanceBox, 7)
+
+-- Item
+make("TextLabel", {
+    Position = UDim2.fromOffset(18, 96),
+    Size = UDim2.fromOffset(58, 58),
+    BackgroundColor3 = Color3.fromRGB(50, 55, 75),
+    Text = "🐉",
+    TextSize = 35
+}, main)
+
+make("TextLabel", {
+    Position = UDim2.fromOffset(88, 98),
+    Size = UDim2.new(1, -105, 0, 25),
+    BackgroundTransparency = 1,
+    Text = "Rồng",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 17,
+    Font = Enum.Font.GothamBold,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, main)
+
+make("TextLabel", {
+    Position = UDim2.fromOffset(88, 125),
+    Size = UDim2.fromOffset(70, 22),
+    BackgroundTransparency = 1,
+    Text = "Giá:",
+    TextColor3 = Color3.fromRGB(180, 185, 200),
+    TextSize = 13
+}, main)
+
+local priceBox = make("TextBox", {
+    Position = UDim2.fromOffset(125, 121),
+    Size = UDim2.new(1, -145, 0, 30),
+    BackgroundColor3 = Color3.fromRGB(45, 48, 64),
+    Text = tostring(price),
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 15,
+    Font = Enum.Font.GothamBold,
+    ClearTextOnFocus = false
+}, main)
+corner(priceBox, 7)
+
+-- Purchase button
+local buy = make("TextButton", {
+    Position = UDim2.fromOffset(15, 175),
+    Size = UDim2.new(1, -30, 0, 52),
+    BackgroundColor3 = Color3.fromRGB(0, 95, 255),
+    Text = "◈  Mua",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 19,
+    Font = Enum.Font.GothamBold
+}, main)
+corner(buy, 10)
+
+local message = make("TextLabel", {
+    Position = UDim2.fromOffset(10, 229),
+    Size = UDim2.new(1, -20, 0, 20),
+    BackgroundTransparency = 1,
+    Text = "",
+    TextColor3 = Color3.fromRGB(100, 255, 150),
+    TextSize = 12,
+    Font = Enum.Font.Gotham
+}, main)
+
+-- Floating reopen button
+local reopen = make("TextButton", {
+    Name = "ReopenButton",
+    Size = UDim2.fromOffset(52, 52),
+    Position = UDim2.new(0, 20, 0.5, -26),
+    BackgroundColor3 = Color3.fromRGB(0, 100, 255),
+    Text = "★",
+    TextColor3 = Color3.new(1, 1, 1),
+    TextSize = 29,
+    Font = Enum.Font.GothamBold,
+    Visible = false
+}, gui)
+corner(reopen, 50)
 
 close.MouseButton1Click:Connect(function()
-
-    gui:Destroy()
-
+    main.Visible = false
+    reopen.Visible = true
 end)
 
-local balanceLabel = make("TextLabel", {
-
-    Position = UDim2.fromOffset(10, 55),
-
-    Size = UDim2.new(1, -20, 0, 35),
-
-    BackgroundColor3 = Color3.fromRGB(40, 50, 70),
-
-    Text = "VIRTUAL ROBUX: 0",
-
-    TextColor3 = Color3.fromRGB(255, 220, 80),
-
-    TextSize = 16,
-
-    Font = Enum.Font.GothamBold
-
-}, main)
-
-local amount = make("TextBox", {
-
-    Position = UDim2.fromOffset(10, 100),
-
-    Size = UDim2.new(1, -20, 0, 35),
-
-    BackgroundColor3 = Color3.fromRGB(45, 55, 75),
-
-    PlaceholderText = "Enter virtual Robux...",
-
-    Text = "",
-
-    TextColor3 = Color3.new(1, 1, 1),
-
-    TextSize = 14
-
-}, main)
-
-local function button(text, y, parent)
-
-    local b = make("TextButton", {
-
-        Position = UDim2.fromOffset(10, y),
-
-        Size = UDim2.new(1, -20, 0, 34),
-
-        BackgroundColor3 = Color3.fromRGB(55, 110, 190),
-
-        Text = text,
-
-        TextColor3 = Color3.new(1, 1, 1),
-
-        TextSize = 13,
-
-        Font = Enum.Font.GothamBold
-
-    }, parent)
-
-    Instance.new("UICorner", b).CornerRadius =
-
-        UDim.new(0, 7)
-
-    return b
-
-end
-
-local setButton = button("SET VIRTUAL ROBUX", 145, main)
-
-local status = make("TextLabel", {
-
-    Position = UDim2.fromOffset(10, 185),
-
-    Size = UDim2.new(1, -20, 0, 25),
-
-    BackgroundTransparency = 1,
-
-    Text = "SIMULATION MODE",
-
-    TextColor3 = Color3.fromRGB(100, 220, 150),
-
-    TextSize = 12
-
-}, main)
-
-local shop = make("ScrollingFrame", {
-
-    Position = UDim2.fromOffset(10, 215),
-
-    Size = UDim2.new(1, -20, 0, 135),
-
-    BackgroundColor3 = Color3.fromRGB(30, 38, 55),
-
-    BorderSizePixel = 0,
-
-    ScrollBarThickness = 4,
-
-    CanvasSize = UDim2.new(0, 0, 0, #fruits * 40)
-
-}, main)
-
-local layout = make("UIListLayout", {
-
-    Padding = UDim.new(0, 3)
-
-}, shop)
-
-local inventoryLabel = make("TextLabel", {
-
-    Position = UDim2.fromOffset(10, 360),
-
-    Size = UDim2.new(1, -20, 0, 55),
-
-    BackgroundColor3 = Color3.fromRGB(40, 50, 70),
-
-    Text = "VIRTUAL INVENTORY: EMPTY",
-
-    TextColor3 = Color3.new(1, 1, 1),
-
-    TextWrapped = true,
-
-    TextSize = 12
-
-}, main)
-
-local function update()
-
-    balanceLabel.Text =
-
-        "VIRTUAL ROBUX: " .. balance
-
-    inventoryLabel.Text =
-
-        "VIRTUAL INVENTORY: " ..
-
-        (#inventory > 0 and table.concat(inventory, ", ")
-
-        or "EMPTY")
-
-end
-
-setButton.MouseButton1Click:Connect(function()
-
-    local n = tonumber(amount.Text)
-
-    if n and n >= 0 and n <= 1000000000
-
-        and n == math.floor(n) then
-
-        balance = n
-
-        status.Text = "VIRTUAL BALANCE UPDATED"
-
-        update()
-
-    else
-
-        status.Text = "INVALID AMOUNT"
-
+reopen.MouseButton1Click:Connect(function()
+    main.Visible = true
+    reopen.Visible = false
+end)
+
+buy.MouseButton1Click:Connect(function()
+    local b = tonumber(balanceBox.Text)
+    local p = tonumber(priceBox.Text)
+
+    if not b or not p or b < 0 or p < 0 then
+        message.Text = "Số Robux không hợp lệ!"
+        message.TextColor3 = Color3.fromRGB(255, 100, 100)
+        return
     end
 
-end)
-
-for i, fruit in ipairs(fruits) do
-
-    local b = make("TextButton", {
-
-        Size = UDim2.new(1, -5, 0, 37),
-
-        BackgroundColor3 = Color3.fromRGB(50, 65, 90),
-
-        Text = fruit.Name .. " - " ..
-
-            fruit.Price .. " R$ - BUY",
-
-        TextColor3 = Color3.new(1, 1, 1),
-
-        TextSize = 12,
-
-        LayoutOrder = i
-
-    }, shop)
-
-    b.MouseButton1Click:Connect(function()
-
-        if balance < fruit.Price then
-
-            status.Text = "NOT ENOUGH VIRTUAL ROBUX"
-
-            return
-
-        end
-
-        balance -= fruit.Price
-
-        table.insert(inventory, fruit.Name)
-
-        status.Text = "SIMULATED PURCHASE: " ..
-
-            fruit.Name
-
-        update()
-
-    end)
-
-end
-
--- Touch-friendly drag
-
-local dragging = false
-
-local dragStart
-
-local startPos
-
-header.InputBegan:Connect(function(input)
-
-    if input.UserInputType == Enum.UserInputType.Touch
-
-        or input.UserInputType == Enum.UserInputType.MouseButton1 then
-
-        dragging = true
-
-        dragStart = input.Position
-
-        startPos = main.Position
-
+    if b < p then
+        message.Text = "Không đủ Robux!"
+        message.TextColor3 = Color3.fromRGB(255, 100, 100)
+        return
     end
 
+    balance = b - p
+    balanceBox.Text = tostring(balance)
+    message.Text = "Mua thành công! (Mô phỏng)"
+    message.TextColor3 = Color3.fromRGB(100, 255, 150)
 end)
 
-UIS.InputChanged:Connect(function(input)
-
-    if dragging and (
-
-        input.UserInputType == Enum.UserInputType.Touch
-
-        or input.UserInputType == Enum.UserInputType.MouseMovement
-
-    ) then
-
-        local delta = input.Position - dragStart
-
-        main.Position = UDim2.new(
-
-            startPos.X.Scale,
-
-            startPos.X.Offset + delta.X,
-
-            startPos.Y.Scale,
-
-            startPos.Y.Offset + delta.Y
-
-        )
-
-    end
-
-end)
-
-UIS.InputEnded:Connect(function(input)
-
-    if input.UserInputType == Enum.UserInputType.Touch
-
-        or input.UserInputType == Enum.UserInputType.MouseButton1 then
-
-        dragging = false
-
-    end
-
-end)
-
-update()
+print("Fake Robux Shop loaded!")
+ 
